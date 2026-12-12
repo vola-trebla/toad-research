@@ -4,77 +4,195 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>toad-research · Análisis de mercado y gestión de tienda en Mercado Libre Uruguay</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐸</text></svg>">
 <style>
-  :root { --fg: #1f2328; --muted: #57606a; --line: #d0d7de; --accent: #2e7d32; }
-  body { font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 760px; margin: 3rem auto; padding: 0 1.25rem; color: var(--fg); }
-  h1 { margin-bottom: .25rem; } h1 + p { color: var(--muted); margin-top: 0; }
-  h2 { margin-top: 2.25rem; border-bottom: 1px solid var(--line); padding-bottom: .3rem; }
-  code { background: #f2f4f6; padding: 1px 5px; border-radius: 4px; font-size: .92em; }
-  table { border-collapse: collapse; width: 100%; font-size: .95em; }
-  th, td { border: 1px solid var(--line); padding: .45rem .6rem; text-align: left; vertical-align: top; }
-  th { background: #f6f8fa; }
-  ol li, ul li { margin: .25rem 0; }
-  .note { border-left: 4px solid var(--accent); background: #f3f9f3; padding: .75rem 1rem; }
-  #code-box { display: none; margin: 1.5rem 0; }
-  footer { margin-top: 3rem; color: var(--muted); font-size: .9em; }
+  :root {
+    --bg: #f6faf4; --card: #ffffff; --fg: #1d2a1f; --muted: #5b6b5e; --line: #dbe7d6;
+    --green: #2e7d32; --green-2: #66bb6a; --lily: #e8f5e3; --pill: #eef6ea; --yellow: #ffe600;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1a12; --card: #16241a; --fg: #e3efe4; --muted: #9db3a1; --line: #24392a;
+      --green: #81c784; --green-2: #4caf50; --lily: #1b2e20; --pill: #1e3324;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--fg); background: var(--bg); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 1.25rem 3rem; }
+
+  header { padding: 3rem 0 1.5rem; display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap; }
+  .toad { width: 120px; height: 120px; flex: none; animation: hop 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+  @keyframes hop { 0%, 70%, 100% { transform: translateY(0) scaleY(1); } 76% { transform: translateY(2px) scaleY(.94); } 84% { transform: translateY(-16px) scaleY(1.03); } 92% { transform: translateY(0) scaleY(.97); } }
+  @media (prefers-reduced-motion: reduce) { .toad { animation: none; } }
+  h1 { margin: 0; font-size: 2.4rem; letter-spacing: -.02em; }
+  h1 span { color: var(--green); }
+  .tagline { margin: .25rem 0 .75rem; color: var(--muted); max-width: 560px; }
+  .badges { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .badge { font-size: .8rem; padding: .2rem .65rem; border-radius: 999px; background: var(--pill); border: 1px solid var(--line); }
+  .badge.ml { background: var(--yellow); color: #2d3277; border-color: transparent; font-weight: 600; }
+
+  h2 { margin: 2.5rem 0 1rem; font-size: 1.35rem; display: flex; align-items: center; gap: .5rem; }
+  h3 { margin: 0 0 .5rem; font-size: 1.05rem; }
+  p { margin: 0 0 .75rem; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1.1rem 1.3rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+  ul { margin: 0; padding-left: 1.2rem; } li { margin: .3rem 0; }
+
+  .perm { display: grid; grid-template-columns: 210px 1fr; gap: .25rem 1rem; padding: .85rem 0; border-top: 1px solid var(--line); }
+  .perm:first-of-type { border-top: 0; padding-top: 0; }
+  .perm .name { font-weight: 600; }
+  .perm .use { color: var(--muted); grid-column: 2; font-size: .95rem; }
+  @media (max-width: 600px) { .perm { grid-template-columns: 1fr; } .perm .use { grid-column: 1; } }
+  code { font: .85em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--pill); border: 1px solid var(--line); padding: 1px 6px; border-radius: 6px; white-space: nowrap; }
+  .chips code { display: inline-block; margin: 0 .25rem .3rem 0; }
+
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps li { counter-increment: s; position: relative; padding-left: 2.6rem; margin: .8rem 0; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: .05rem; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--green-2); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: .9rem; }
+
+  .privacy li { list-style: none; margin-left: -1.2rem; }
+  .privacy li::before { content: "✅ "; }
+
+  .status { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .stage { flex: 1 1 240px; }
+  .stage small { display: inline-block; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: .05em; font-size: .75rem; }
+
+  #code-box { display: none; margin: 0 0 1.5rem; border-left: 4px solid var(--green-2); background: var(--lily); }
+
+  footer { margin-top: 3rem; color: var(--muted); font-size: .9rem; text-align: center; }
+  footer a { color: var(--green); }
 </style>
 </head>
 <body>
-<h1>toad-research</h1>
-<p>Herramienta interna de un vendedor de Mercado Libre Uruguay (MLU) para analizar el mercado y gestionar su propia tienda.</p>
+<div class="wrap">
 
-<div id="code-box" class="note">Autorización recibida. Copiá el parámetro <code>code</code> de la barra de direcciones y volvé a la herramienta para completar el intercambio por el token.</div>
+<header>
+  <svg class="toad" viewBox="0 0 120 120" role="img" aria-label="Sapo">
+    <ellipse cx="60" cy="108" rx="44" ry="6" fill="#000" opacity=".12"/>
+    <ellipse cx="60" cy="78" rx="44" ry="30" fill="#4caf50"/>
+    <ellipse cx="60" cy="86" rx="28" ry="17" fill="#c5e1a5"/>
+    <circle cx="36" cy="46" r="17" fill="#4caf50"/>
+    <circle cx="84" cy="46" r="17" fill="#4caf50"/>
+    <circle cx="36" cy="44" r="10" fill="#fff"/>
+    <circle cx="84" cy="44" r="10" fill="#fff"/>
+    <circle cx="38" cy="45" r="5" fill="#1d2a1f"/>
+    <circle cx="86" cy="45" r="5" fill="#1d2a1f"/>
+    <circle cx="40" cy="43" r="1.6" fill="#fff"/>
+    <circle cx="88" cy="43" r="1.6" fill="#fff"/>
+    <path d="M40 72 Q60 86 80 72" stroke="#1d2a1f" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="30" cy="70" r="4" fill="#f48fb1" opacity=".6"/>
+    <circle cx="90" cy="70" r="4" fill="#f48fb1" opacity=".6"/>
+    <g fill="#388e3c">
+      <ellipse cx="26" cy="104" rx="12" ry="5"/>
+      <ellipse cx="94" cy="104" rx="12" ry="5"/>
+    </g>
+    <g transform="translate(70 92) rotate(-12)">
+      <circle r="11" fill="none" stroke="#1d2a1f" stroke-width="3"/>
+      <circle r="8" fill="#e3f2fd" opacity=".7"/>
+      <line x1="8" y1="8" x2="18" y2="18" stroke="#1d2a1f" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </svg>
+  <div>
+    <h1>toad<span>-research</span></h1>
+    <p class="tagline">Herramienta interna de un vendedor de Mercado Libre Uruguay (MLU) para analizar el mercado y gestionar su propia tienda.</p>
+    <div class="badges">
+      <span class="badge ml">Mercado Libre · MLU</span>
+      <span class="badge">🔐 OAuth 2.0 + PKCE</span>
+      <span class="badge">👤 1 usuario</span>
+      <span class="badge">🚧 En desarrollo</span>
+    </div>
+  </div>
+</header>
 
-<h2>Para qué sirve</h2>
-<p>El vendedor importa productos y los vende en Mercado Libre Uruguay. Antes de comprar mercadería necesita saber qué productos tienen demanda, a qué precio se venden y cuánta competencia hay. Después de publicar, necesita gestionar sus publicaciones, precios, preguntas, ventas y envíos desde un solo lugar.</p>
+<div id="code-box" class="card">🎉 Autorización recibida. Copiá el parámetro <code>code</code> de la barra de direcciones y volvé a la herramienta para completar el intercambio por el token.</div>
 
-<h2>Funciones</h2>
-<h3>1. Análisis de mercado (solo lectura)</h3>
-<ul>
-  <li>Recorre las categorías de MLU y sus atributos.</li>
-  <li>Consulta los productos de catálogo de cada categoría y las ofertas que compiten en cada producto: cantidad de vendedores y precios.</li>
-  <li>Consulta los más vendidos y las tendencias de búsqueda por categoría.</li>
-  <li>Calcula el costo total de un producto: precio de compra, flete, aranceles, IVA, comisión de Mercado Libre (costos por vender) y costo de envío, y estima el margen.</li>
-</ul>
-<h3>2. Gestión de la tienda propia</h3>
-<ul>
-  <li>Publicar productos y actualizar precio y stock de las publicaciones propias.</li>
-  <li>Responder preguntas y mensajes de compradores.</li>
-  <li>Seguir ventas, envíos, reclamos y devoluciones.</li>
-  <li>Consultar facturación, promociones y métricas de las publicaciones propias.</li>
-</ul>
+<h2>🎯 Para qué sirve</h2>
+<div class="card">
+  <p>El vendedor importa productos y los vende en Mercado Libre Uruguay. Antes de comprar mercadería necesita saber qué productos tienen demanda, a qué precio se venden y cuánta competencia hay. Después de publicar, necesita gestionar sus publicaciones, precios, preguntas, ventas y envíos desde un solo lugar.</p>
+</div>
 
-<h2>Recursos de la API que utiliza</h2>
-<table>
-  <tr><th>Permiso funcional</th><th>Recursos</th><th>Uso</th></tr>
-  <tr><td>Publicación y sincronización</td><td><code>/categories</code>, <code>/products/search</code>, <code>/products/{id}</code>, <code>/products/{id}/items</code>, <code>/items</code>, costos por vender</td><td>Categorías, productos de catálogo, ofertas en competencia, comisiones, publicaciones propias</td></tr>
-  <tr><td>Métricas del negocio</td><td><code>/highlights</code>, <code>/trends</code>, <code>/visits</code></td><td>Más vendidos, tendencias, visitas</td></tr>
-  <tr><td>Ventas y envíos</td><td><code>/orders</code>, <code>/shipments</code>, costos de envío</td><td>Ventas propias y costo de envío para el margen</td></tr>
-  <tr><td>Comunicación pre y postventa</td><td><code>/questions</code>, <code>/messages</code>, <code>/claims</code></td><td>Atención a compradores propios</td></tr>
-  <tr><td>Promociones, Publicidad, Facturación</td><td>offers, advertising, billing</td><td>Gestión de la tienda propia</td></tr>
-</table>
+<h2>🧰 Funciones</h2>
+<div class="grid">
+  <div class="card">
+    <h3>🔎 1. Análisis de mercado (solo lectura)</h3>
+    <ul>
+      <li>Recorre las categorías de MLU y sus atributos.</li>
+      <li>Consulta los productos de catálogo de cada categoría y las ofertas que compiten en cada producto: cantidad de vendedores y precios.</li>
+      <li>Consulta los más vendidos y las tendencias de búsqueda por categoría.</li>
+      <li>Calcula el costo total de un producto: precio de compra, flete, aranceles, IVA, comisión de Mercado Libre (costos por vender) y costo de envío, y estima el margen.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>🏪 2. Gestión de la tienda propia</h3>
+    <ul>
+      <li>Publicar productos y actualizar precio y stock de las publicaciones propias.</li>
+      <li>Responder preguntas y mensajes de compradores.</li>
+      <li>Seguir ventas, envíos, reclamos y devoluciones.</li>
+      <li>Consultar facturación, promociones y métricas de las publicaciones propias.</li>
+    </ul>
+  </div>
+</div>
 
-<h2>Cómo funciona</h2>
-<ol>
-  <li>La herramienta corre en la computadora del vendedor (Node.js y TypeScript). No es un servicio público y no tiene otros usuarios.</li>
-  <li>El vendedor autoriza la aplicación con OAuth 2.0 (Authorization Code con PKCE). Mercado Libre redirige a esta página y el código se intercambia por el token desde la herramienta.</li>
-  <li>El refresh token (<code>offline_access</code>) se guarda localmente, fuera del repositorio, y se renueva en cada uso.</li>
-  <li>Las consultas respetan los límites de la API, con reintentos y espera ante errores 429.</li>
-</ol>
+<h2>🔌 Recursos de la API que utiliza</h2>
+<div class="card">
+  <div class="perm">
+    <div class="name">📦 Publicación y sincronización</div>
+    <div class="chips"><code>/categories</code><code>/products/search</code><code>/products/{id}</code><code>/products/{id}/items</code><code>/items</code> costos por vender</div>
+    <div class="use">Categorías, productos de catálogo, ofertas en competencia, comisiones, publicaciones propias</div>
+  </div>
+  <div class="perm">
+    <div class="name">📈 Métricas del negocio</div>
+    <div class="chips"><code>/highlights</code><code>/trends</code><code>/visits</code></div>
+    <div class="use">Más vendidos, tendencias, visitas</div>
+  </div>
+  <div class="perm">
+    <div class="name">🚚 Ventas y envíos</div>
+    <div class="chips"><code>/orders</code><code>/shipments</code> costos de envío</div>
+    <div class="use">Ventas propias y costo de envío para el margen</div>
+  </div>
+  <div class="perm">
+    <div class="name">💬 Comunicación pre y postventa</div>
+    <div class="chips"><code>/questions</code><code>/messages</code><code>/claims</code></div>
+    <div class="use">Atención a compradores propios</div>
+  </div>
+  <div class="perm">
+    <div class="name">🏷️ Promociones, Publicidad, Facturación</div>
+    <div class="chips">offers, advertising, billing</div>
+    <div class="use">Gestión de la tienda propia</div>
+  </div>
+</div>
 
-<h2>Datos y privacidad</h2>
-<ul>
-  <li>Una sola cuenta: la del propietario de la aplicación.</li>
-  <li>No se usa scraping: solo la API oficial de Mercado Libre.</li>
-  <li>No se venden ni comparten datos con terceros.</li>
-  <li>Los datos de compradores se usan solo para atender las ventas propias y no se guardan más allá de lo necesario.</li>
-  <li>Las credenciales y los tokens nunca se publican.</li>
-</ul>
+<h2>⚙️ Cómo funciona</h2>
+<div class="card">
+  <ol class="steps">
+    <li>La herramienta corre en la computadora del vendedor (Node.js y TypeScript). No es un servicio público y no tiene otros usuarios.</li>
+    <li>El vendedor autoriza la aplicación con OAuth 2.0 (Authorization Code con PKCE). Mercado Libre redirige a esta página y el código se intercambia por el token desde la herramienta.</li>
+    <li>El refresh token (<code>offline_access</code>) se guarda localmente, fuera del repositorio, y se renueva en cada uso.</li>
+    <li>Las consultas respetan los límites de la API, con reintentos y espera ante errores 429.</li>
+  </ol>
+</div>
 
-<h2>Estado</h2>
-<p>En desarrollo. Primera etapa: análisis de mercado en MLU. Segunda etapa: gestión de la tienda propia.</p>
+<h2>🛡️ Datos y privacidad</h2>
+<div class="card">
+  <ul class="privacy">
+    <li>Una sola cuenta: la del propietario de la aplicación.</li>
+    <li>No se usa scraping: solo la API oficial de Mercado Libre.</li>
+    <li>No se venden ni comparten datos con terceros.</li>
+    <li>Los datos de compradores se usan solo para atender las ventas propias y no se guardan más allá de lo necesario.</li>
+    <li>Las credenciales y los tokens nunca se publican.</li>
+  </ul>
+</div>
 
-<footer>toad-research · <a href="https://github.com/vola-trebla/toad-research">código y documentación</a></footer>
+<h2>🐣 Estado</h2>
+<p>En desarrollo.</p>
+<div class="status">
+  <div class="card stage"><small>Primera etapa</small><br>🔎 Análisis de mercado en MLU.</div>
+  <div class="card stage"><small>Segunda etapa</small><br>🏪 Gestión de la tienda propia.</div>
+</div>
+
+<footer>🐸 toad-research · <a href="https://github.com/vola-trebla/toad-research">código y documentación</a></footer>
+</div>
 
 <script>
   if (new URLSearchParams(location.search).has("code")) document.getElementById("code-box").style.display = "block";
