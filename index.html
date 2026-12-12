@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toad-research</title>
+<style>
+  body { font: 16px/1.6 system-ui, sans-serif; max-width: 640px; margin: 3rem auto; padding: 0 1rem; color: #222; }
+  code { background: #f2f2f2; padding: 2px 4px; border-radius: 4px; }
+  #code-box { display: none; margin-top: 1.5rem; padding: 1rem; border: 1px solid #ccc; border-radius: 8px; }
+</style>
+</head>
+<body>
+<h1>toad-research</h1>
+<p>Herramienta interna de solo lectura para analizar el mercado de Mercado Libre Uruguay (MLU).</p>
+<h2>Qué hace</h2>
+<ul>
+  <li>Lee categorías, tendencias de búsqueda, más vendidos y precios de MLU vía la API oficial de Mercado Libre.</li>
+  <li>Calcula indicadores simples (precio medio, cantidad de vendedores, ventas) para decidir qué productos vender.</li>
+</ul>
+<h2>Qué no hace</h2>
+<ul>
+  <li>No publica, modifica ni borra publicaciones.</li>
+  <li>No accede a datos de compradores.</li>
+</ul>
+<p>Uso interno de un solo vendedor con su propia cuenta. Permisos: solo lectura + <code>offline_access</code>.</p>
+<div id="code-box">Autorización recibida. Copia el código de la barra de direcciones y vuelve a la herramienta.</div>
+<script>
+  if (new URLSearchParams(location.search).has("code")) document.getElementById("code-box").style.display = "block";
+</script>
+</body>
+</html>
